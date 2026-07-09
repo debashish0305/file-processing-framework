@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: file-processing-framework
+  datasource:
+    url: jdbc:h2:mem:fileframework;MODE=PostgreSQL;DATABASE_TO_UPPER=false
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+
+file-processing:
+  merchants:
+    merchant1:
+      file-type: TRANSACTION
+      header: "transactionId,accountNo,amount,status"
+      pre-processors:
+        - REMOVE_EMPTY_LINES
+        - ADD_HEADER
+        - LF_TO_CRLF
+      business-processor: TRANSACTION_VALIDATION
+      post-processors:
+        - ADD_TRAILER
+    merchant2:
+      file-type: SETTLEMENT
+      header: "settlementId,merchantId,amount"
+      pre-processors:
+        - REMOVE_FIRST_LINE
+      business-processor: SETTLEMENT_VALIDATION
+      post-processors:
+        - GENERATE_SUMMARY
